@@ -1,0 +1,12 @@
+fastapi
+uvicorn[standard]
+python-multipart
+python-dotenv
+pydantic
+groq
+qdrant-client
+fastembed
+pdfplumber
+python-docx
+httpx
+pytest

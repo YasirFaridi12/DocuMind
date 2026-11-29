@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>DocuMind</title>
+  <meta name="description" content="Ask questions about your documents and get answers with the exact page and line.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <!-- Slow floating colour orbs behind everything -->
+  <div class="orbs" aria-hidden="true">
+    <span class="orb orb-violet"></span><span class="orb orb-cyan"></span>
+    <span class="orb orb-pink"></span><span class="orb orb-emerald"></span>
+  </div>
+
+  <div class="app">
+    <!-- Sidebar: logo and the list of uploaded documents -->
+    <aside class="sidebar glass">
+      <div class="brand">
+        <svg class="logo" viewBox="0 0 32 32" aria-hidden="true">
+          <defs>
+            <linearGradient id="logoGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#8B5CF6"/><stop offset="0.55" stop-color="#22D3EE"/><stop offset="1" stop-color="#F472B6"/>
+            </linearGradient>
+          </defs>
+          <rect x="3" y="3" width="26" height="26" rx="8" fill="url(#logoGrad)"/>
+          <path d="M10 11h12M10 16h12M10 21h7" stroke="#0B0F1A" stroke-width="2.4" stroke-linecap="round"/>
+        </svg>
+        <h1>DocuMind</h1>
+      </div>
+      <p class="tagline">Ask your documents. Every answer shows the page and line it came from.</p>
+
+      <h2 class="side-title">Your documents</h2>
+      <ul id="docList" class="doc-list" aria-live="polite"></ul>
+
+      <p class="side-note">Answers use only the document you pick. If it isn't in there, DocuMind says so.</p>
+    </aside>
+
+    <main class="main">
+      <div id="banner" class="banner" role="alert" hidden></div>
+
+      <!-- Upload zone: drag and drop, or click to browse -->
+      <section id="dropzone" class="dropzone glass" tabindex="0" role="button" aria-label="Upload a document">
+        <svg class="dz-border" aria-hidden="true">
+          <defs>
+            <linearGradient id="dzGrad" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#8B5CF6"/><stop offset="0.35" stop-color="#22D3EE"/>
+              <stop offset="0.65" stop-color="#34D399"/><stop offset="1" stop-color="#F472B6"/>
+            </linearGradient>
+          </defs>
+          <rect x="1" y="1" width="100%" height="100%" rx="18" fill="none" stroke="url(#dzGrad)" stroke-width="2" stroke-dasharray="9 9"/>
+        </svg>
+        <input id="fileInput" type="file" accept=".pdf,.docx,.txt,.md" hidden>
+
+        <div id="dzIdle" class="dz-state">
+          <svg class="dz-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M12 17v-6M9.5 13.5 12 11l2.5 2.5"/></svg>
+          <div>
+            <strong>Drop a document here</strong>
+            <span>or click to browse. PDF, DOCX, TXT or MD, up to 20 MB.</span>
+          </div>
+        </div>
+
+        <div id="dzBusy" class="dz-state" hidden>
+          <div class="busy-text"><strong id="busyName">Uploading</strong><span id="busyStatus">Sending file</span></div>
+          <div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100"><div id="barFill" class="bar-fill"></div></div>
+        </div>
+
+        <div id="dzDone" class="dz-state" hidden>
+          <svg class="check" viewBox="0 0 52 52" aria-hidden="true"><circle cx="26" cy="26" r="23"/><path d="M15 27l8 8 14-16"/></svg>
+          <div><strong id="doneName">Ready</strong><span id="doneMeta"></span></div>
+        </div>
+      </section>
+
+      <!-- Chat: ask questions about the selected document -->
+      <section class="chat glass" aria-label="Ask a question">
+        <header class="chat-head">
+          <h2 id="chatTitle">No document selected</h2>
+          <p id="chatMeta">Upload a document to start asking.</p>
+        </header>
+        <div id="messages" class="messages" aria-live="polite"></div>
+        <div id="chips" class="chips"></div>
+        <div class="composer">
+          <textarea id="question" rows="1" maxlength="1000" placeholder="Ask anything about this document" aria-label="Your question" disabled></textarea>
+          <button id="sendBtn" class="send" type="button" aria-label="Send question" disabled>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>
+          </button>
+        </div>
+        <p class="hint">Enter sends, Shift+Enter adds a new line.</p>
+      </section>
+    </main>
+  </div>
+
+  <div id="toasts" class="toasts" aria-live="assertive"></div>
+  <script src="app.js"></script>
+</body>
+</html>
