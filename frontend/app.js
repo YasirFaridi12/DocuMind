@@ -34,6 +34,28 @@ const ICON = {
   search: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>',
 };
 
+/* ---------- 1b. Your private session ---------- */
+// Every browser tab gets its own secret random ID. The server stores your documents under it and
+// only shows them to requests that carry it, so other visitors can never see your documents.
+// sessionStorage is wiped when the tab closes, so a new tab starts with a new, empty session.
+function makeId() {
+  if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+  const bytes = new Uint8Array(16);
+  crypto.getRandomValues(bytes);
+  return Array.from(bytes, (b) => b.toString(16).padStart(2, "0")).join("");
+}
+function getSessionId() {
+  try {
+    let id = sessionStorage.getItem("documind_session");
+    if (!id) { id = makeId(); sessionStorage.setItem("documind_session", id); }
+    return id;
+  } catch {
+    return makeId(); // storage blocked (private mode): the session then lasts until the next reload
+  }
+}
+const SESSION_ID = getSessionId();
+const HEARTBEAT_MS = 2 * 60 * 1000; // tell the server "still here" every 2 minutes (it waits 15)
+
 /* ---------- 2. Small helpers ---------- */
 const $ = (id) => document.getElementById(id);
 
@@ -65,7 +87,10 @@ function toast(message, type = "info") {
 async function api(path, options = {}) {
   let response;
   try {
-    response = await fetch(API + path, options);
+    response = await fetch(API + path, {
+      ...options,
+      headers: { ...(options.headers || {}), "X-Session-Id": SESSION_ID },
+    });
   } catch {
     throw new Error("Could not reach the DocuMind server. Check that it is still running.");
   }
@@ -192,6 +217,7 @@ function sendFile(file) {
   return new Promise((resolve, reject) => {
     const xhr = new XMLHttpRequest();
     xhr.open("POST", `${API}/api/upload`);
+    xhr.setRequestHeader("X-Session-Id", SESSION_ID);
     xhr.upload.onprogress = (event) => { if (event.lengthComputable) setProgress(event.loaded / event.total); };
     xhr.upload.onload = () => {   // file arrived, now the server reads, embeds and stores it
       $("busyStatus").textContent = "Reading the document and building its index";
@@ -322,6 +348,7 @@ async function askQuestion(text) {
     typing.className = "msg ai error";
     typing.innerHTML = `<div class="badge-idk" style="color:var(--rose)">${ICON.alert}<span>Something went wrong</span></div><div class="answer-text">${escapeHtml(error.message)}</div>`;
     toast(error.message, "error");
+    if (error.message.startsWith("Document not found")) loadDocuments();
   } finally {
     state.asking = false;
     $("sendBtn").disabled = !state.activeId;
@@ -395,3 +422,19 @@ function bindEvents() {
 bindEvents();
 checkHealth();
 loadDocuments();
+
+// While this page is open, keep the session alive.
+setInterval(() => api("/api/session/ping", { method: "POST" }).catch(() => {}), HEARTBEAT_MS);
+
+// When the page is closed (or refreshed), tell the server. It deletes your documents after a short
+// delay, and a refreshed page cancels that by loading the list again. sendBeacon is made for this:
+// it still gets sent while the page is closing. It cannot add headers, so the ID goes in the body.
+window.addEventListener("pagehide", () => {
+  try {
+    const body = new Blob([JSON.stringify({ session_id: SESSION_ID })], { type: "application/json" });
+    navigator.sendBeacon(`${API}/api/session/leave`, body);
+  } catch { /* nothing more we can do while closing */ }
+});
+// Coming back with the browser's Back button restores the old page without reloading it:
+// reload the list so it matches the server (this also cancels the pending deletion).
+window.addEventListener("pageshow", (event) => { if (event.persisted) loadDocuments(); });

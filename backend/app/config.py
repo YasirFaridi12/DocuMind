@@ -33,3 +33,15 @@ TOP_K = int(os.getenv("TOP_K", "6"))
 MIN_SIMILARITY = float(os.getenv("MIN_SIMILARITY", "0.45"))
 CHUNK_SIZE = int(os.getenv("CHUNK_SIZE", "800"))
 MAX_UPLOAD_MB = int(os.getenv("MAX_UPLOAD_MB", "20"))
+
+# --- Public hosting (optional password; leave empty for no password) ---
+APP_PASSWORD = os.getenv("APP_PASSWORD", "")
+
+# --- Private sessions (every visitor sees only their own documents) ---
+# A visitor's documents are deleted this many minutes after their last activity.
+SESSION_TTL_MINUTES = int(os.getenv("SESSION_TTL_MINUTES", "15"))
+# When a tab is closed, its documents are deleted after this many seconds
+# (a short delay, so a page refresh does not delete them).
+LEAVE_GRACE_SECONDS = int(os.getenv("LEAVE_GRACE_SECONDS", "90"))
+# How often the server looks for expired documents and deletes them from Qdrant.
+CLEANUP_INTERVAL_SECONDS = int(os.getenv("CLEANUP_INTERVAL_SECONDS", "60"))

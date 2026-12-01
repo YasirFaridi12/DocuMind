@@ -25,7 +25,7 @@ def fake_llm(system_prompt, user_prompt):
 @pytest.fixture
 def client(fake_backend, monkeypatch):
     monkeypatch.setattr(llm_client, "ask_llm", fake_llm)
-    with TestClient(app) as test_client:
+    with TestClient(app, headers={"X-Session-Id": "visitor-" + "x" * 24}) as test_client:
         yield test_client
 
 

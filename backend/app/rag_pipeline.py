@@ -144,10 +144,10 @@ def build_citations(verified: list[tuple[str, dict]]) -> list[dict]:
 
 
 # ---------- The whole flow ----------
-def ask_question(document_id: str, question: str) -> dict:
+def ask_question(session_id: str, document_id: str, question: str) -> dict:
     """Answer one question about one document. Every question is independent (no chat history)."""
     query_vector = embeddings.embed_query(question)
-    hits = vector_store.search(document_id, query_vector, config.TOP_K)
+    hits = vector_store.search(session_id, document_id, query_vector, config.TOP_K)
 
     if not passes_retrieval_gate(hits):  # Layer 1
         logger.info("Retrieval gate closed (best score %.2f)", hits[0]["score"] if hits else 0)

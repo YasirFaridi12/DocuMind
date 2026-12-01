@@ -63,7 +63,7 @@ def test_answerable_true_with_only_fake_evidence_becomes_i_dont_know(monkeypatch
     monkeypatch.setattr(llm_client, "ask_llm", lambda s, u: {
         "answerable": True, "answer": "Five years.",
         "evidence": [{"source_id": "S1", "quote": "The warranty lasts five whole years"}]})
-    result = rag_pipeline.ask_question("doc1", "How long is the warranty?")
+    result = rag_pipeline.ask_question("sess", "doc1", "How long is the warranty?")
     assert result["answerable"] is False
     assert result["answer"] == rag_pipeline.IDK_MESSAGE
     assert result["citations"] == []

@@ -44,3 +44,8 @@ class HealthResponse(BaseModel):
     status: str
     groq_configured: bool
     qdrant_connected: bool
+
+
+
+class LeaveRequest(BaseModel):
+    session_id: str = Field(min_length=1, max_length=100)

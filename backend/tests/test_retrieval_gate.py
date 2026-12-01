@@ -21,14 +21,14 @@ def test_low_score_returns_i_dont_know_and_never_calls_the_llm(monkeypatch):
         raise AssertionError("The LLM was called even though the retrieval gate should be closed")
 
     patch_pipeline(monkeypatch, score=0.2, llm=llm_must_not_be_called)
-    result = rag_pipeline.ask_question("doc1", "What is the capital of France?")
+    result = rag_pipeline.ask_question("sess", "doc1", "What is the capital of France?")
     assert result == {"answerable": False, "answer": rag_pipeline.IDK_MESSAGE, "citations": []}
 
 
 def test_no_results_at_all_also_closes_the_gate(monkeypatch):
     patch_pipeline(monkeypatch, score=0.9, llm=lambda s, u: {})
     monkeypatch.setattr(vector_store, "search", lambda *a, **k: [])
-    assert rag_pipeline.ask_question("doc1", "anything at all")["answerable"] is False
+    assert rag_pipeline.ask_question("sess", "doc1", "anything at all")["answerable"] is False
 
 
 def test_high_score_calls_the_llm_and_returns_a_cited_answer(monkeypatch):
@@ -40,7 +40,7 @@ def test_high_score_calls_the_llm_and_returns_a_cited_answer(monkeypatch):
                 "evidence": [{"source_id": "S1", "quote": "Invoices are payable within 30 days of receipt."}]}
 
     patch_pipeline(monkeypatch, score=0.8, llm=fake_llm)
-    result = rag_pipeline.ask_question("doc1", "When are invoices due?")
+    result = rag_pipeline.ask_question("sess", "doc1", "When are invoices due?")
     assert len(calls) == 1 and "[S1]" in calls[0] and "When are invoices due?" in calls[0]
     assert result["answerable"] is True
     assert (result["citations"][0]["page"], result["citations"][0]["line_start"]) == (3, 7)
@@ -49,4 +49,4 @@ def test_high_score_calls_the_llm_and_returns_a_cited_answer(monkeypatch):
 def test_model_saying_not_answerable_returns_i_dont_know(monkeypatch):
     patch_pipeline(monkeypatch, score=0.8,
                    llm=lambda s, u: {"answerable": False, "answer": "", "evidence": []})
-    assert rag_pipeline.ask_question("doc1", "Something unrelated?")["answerable"] is False
+    assert rag_pipeline.ask_question("sess", "doc1", "Something unrelated?")["answerable"] is False
