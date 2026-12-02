@@ -24,6 +24,9 @@ EMBEDDING_MODEL = os.getenv("EMBEDDING_MODEL", "BAAI/bge-small-en-v1.5")
 # change this too AND delete the old collection in the Qdrant dashboard
 # (or set a new QDRANT_COLLECTION name), because vector sizes must match.
 EMBEDDING_DIM = 384
+# How many chunks are embedded at once. FastEmbed's default is 256, which can need
+# gigabytes of memory. 16 is slower but safe on small servers (e.g. Render free: 512 MB).
+EMBED_BATCH_SIZE = int(os.getenv("EMBED_BATCH_SIZE", "16"))
 MODEL_CACHE_DIR = os.getenv("MODEL_CACHE_DIR", str(BASE_DIR / "data" / "model_cache"))
 
 # --- RAG behaviour ---
